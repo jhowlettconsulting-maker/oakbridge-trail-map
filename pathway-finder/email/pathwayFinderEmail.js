@@ -12,6 +12,8 @@ const CATEGORY = SITE + 'category/';
 const ALL_COURSES = CATEGORY + 'all-courses';
 const FINDER = ALL_COURSES + '?section=pathway-finder';
 const IMAGES = 'https://jhowlettconsulting-maker.github.io/oakbridge-trail-map/pathway-finder/email/';
+// Wix test sites load the same images from the review commit, so they can be tested before the merge.
+const TEST_IMAGES = 'https://raw.githubusercontent.com/jhowlettconsulting-maker/oakbridge-trail-map/0a39c7ec/pathway-finder/email/';
 
 // TODO: Jen to supply Oakbridge's mailing address. The footer leaves it out until then.
 const MAILING_ADDRESS = '';
@@ -104,15 +106,21 @@ const PATHWAYS = {
     }
 };
 
-// Used only if too few of a pathway's own reasons apply, as in the quiz.
+// The quiz's three reasons come from questions 1-2, questions 3-4 and one
+// question 6 answer. These cover answers with no pathway-specific line above.
 const OPEN_REASONS = {
-    q1a7: { theme: 'open', text: 'You’re starting from openness rather than a fixed idea of where you belong.' },
-    q2a7: { theme: 'open', text: 'You’re beginning from curiosity rather than a particular experience.' },
-    q3a7: { theme: 'foundations', text: 'You’d like solid foundations before choosing a direction.' },
-    q4a7: { theme: 'open', text: 'More than one way of learning appeals to you.' },
-    q6a3: { theme: 'ethics', text: 'You care about the ethical responsibility this work carries.' },
-    q6a4: { theme: 'gradual', text: 'You’d rather progress safely and gradually than rush ahead.' }
+    q1a7: 'You’re starting from openness rather than a fixed idea of where you belong.',
+    q2a7: 'You’re beginning from curiosity rather than a particular experience.',
+    q3a7: 'You’d like solid foundations before choosing a direction.',
+    q4a7: 'More than one way of learning appeals to you.',
+    q6a1: 'You value clear evidence and honest feedback.',
+    q6a2: 'You value grounding and discernment.',
+    q6a3: 'You care about the ethical responsibility this work carries.',
+    q6a4: 'You’d rather progress safely and gradually than rush ahead.',
+    q6a5: 'You’re looking for personal meaning and self-understanding.',
+    q6a6: 'You want practical ways to serve others.'
 };
+const SEVERAL_AREAS = 'You’re drawn to more than one area of development.';
 
 /************************************************************
  * The quiz questions and answers, as the server knows them. The
@@ -212,20 +220,23 @@ export function answersAsText(list) {
     return list.map(({ question, answers }) => `${question} ${answers.join(' / ')}`).join('\n');
 }
 
-// The pathway's reasons that this person's answers support (up to three).
+// Short versions of the quiz's reasons, based on the same answers and in the
+// same order. The quiz lists the question 6 answer it explained first.
 export function reasonsFor(pathway, codes) {
     if (!readAnswers(codes).length) return [];
-    const used = new Set();
     const reasons = [];
-    for (const { text, from } of PATHWAYS[pathway].reasons) {
-        const matches = from.filter(code => codes.includes(code));
-        if (matches.length) { reasons.push(text); matches.forEach(code => used.add(code)); }
+    const add = text => { if (text && !reasons.includes(text)) reasons.push(text); };
+    const own = picks => PATHWAYS[pathway].reasons.filter(({ from }) => from.some(code => picks.includes(code)));
+    const unused = picks => own(picks).find(({ text }) => !reasons.includes(text));
+
+    for (const pair of [/^q[12]/, /^q[34]/]) {
+        const picks = codes.filter(code => pair.test(code)).sort();
+        const open = picks.find(code => OPEN_REASONS[code]);
+        if (own(picks).length) add((unused(picks) || {}).text);
+        else add(open ? OPEN_REASONS[open] : SEVERAL_AREAS);
     }
-    const themes = new Set();
-    for (const [code, { theme, text }] of Object.entries(OPEN_REASONS)) {
-        if (reasons.length >= 3) break;
-        if (codes.includes(code) && !used.has(code) && !themes.has(theme)) { themes.add(theme); reasons.push(text); }
-    }
+    const value = codes.find(code => code.startsWith('q6'));
+    add((unused([value]) || {}).text || OPEN_REASONS[value]);
     return reasons;
 }
 
@@ -251,7 +262,8 @@ function button({ url, label, width, height, fill, color, border, padding, size 
 }
 
 // confirmUrl is set only when the visitor ticked "Keep me posted".
-export function resultsEmail({ pathway, codes, confirmUrl }) {
+export function resultsEmail({ pathway, codes, confirmUrl, isTest }) {
+    const images = isTest ? TEST_IMAGES : IMAGES;
     const own = Object.prototype.hasOwnProperty.call(PATHWAYS, pathway) ? PATHWAYS[pathway] : null;
     if (!own) throw Object.assign(new Error('unknown_pathway'), { code: 'unknown_pathway' });
 
@@ -297,7 +309,7 @@ export function resultsEmail({ pathway, codes, confirmUrl }) {
   ${reasons.length ? '' : rule}
   <tr><td class="pad" style="padding:${reasons.length ? 28 : 36}px 48px 40px;">
     ${heading('0 0 16px', 'Where to begin')}
-    ${course ? `<a href="${href(links.course)}" style="text-decoration:none;"><img src="${IMAGES}${course.image}" width="504" alt="${esc(course.title)}" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:4px;"></a>
+    ${course ? `<a href="${href(links.course)}" style="text-decoration:none;"><img src="${images}${course.image}" width="504" alt="${esc(course.title)}" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:4px;"></a>
     ${para(`margin-top:18px;font-size:12px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:${MUTED};font-weight:600;`, 'Beginning course')}
     <h3 class="serif" style="margin:6px 0 0;${SERIF}font-size:21px;line-height:28px;color:${NAVY};">${esc(course.title)}</h3>
     ${para(`margin-top:8px;font-size:15px;line-height:24px;color:${BODY};`, esc(course.about))}`
@@ -341,7 +353,7 @@ body{margin:0;padding:0;background:${PAPER};-webkit-text-size-adjust:100%}
 <table ${TABLE} width="100%" style="background:${PAPER};"><tr><td align="center" style="padding:32px 12px 40px;">
 <table ${TABLE} class="wrap" width="600" style="width:600px;max-width:600px;background:#FFFFFF;border-radius:4px;">
   <tr><td class="pad" align="center" style="padding:36px 48px 0;">
-    <img src="${IMAGES}lotus.png" width="56" alt="" style="display:block;width:56px;height:auto;border:0;">
+    <img src="${images}lotus.png" width="56" alt="" style="display:block;width:56px;height:auto;border:0;">
     ${para(`margin-top:10px;font-size:11px;line-height:16px;letter-spacing:2.6px;text-transform:uppercase;color:${NAVY};font-weight:500;`, 'Oakbridge Institute')}
   </td></tr>
   <tr><td class="pad" align="center" style="padding:36px 48px 0;">
