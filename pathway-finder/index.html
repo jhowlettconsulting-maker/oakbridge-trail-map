@@ -245,7 +245,7 @@ body {
 .pf-k__heading:focus{outline:none}
 .pf-k__body{margin:0 0 26px;font:300 16px/1.6 var(--pf-inter);color:#3d4248;text-wrap:pretty}
 .pf-k__cta{position:relative;display:inline-flex;max-width:100%}
-.oi-pf .pf-k__btn{position:relative;display:inline-grid;place-items:center;max-width:100%;height:auto;min-height:44px;padding:8px 26px;border:0;border-radius:999px;background:#3a618f;color:#fff;font:300 15px/1.3 var(--pf-inter);cursor:pointer;transition:background-color .2s ease}
+.oi-pf .pf-k__btn{position:relative;display:inline-grid;place-items:center;max-width:100%;height:auto;min-height:44px;padding:8px 26px;border:0;border-radius:999px;background:#3a618f;color:#fff;font:300 15px/1.3 var(--pf-inter);text-decoration:none;cursor:pointer;transition:background-color .2s ease}
 .oi-pf .pf-k__btn:hover{background:#304f74}
 .oi-pf .pf-k__btn:focus-visible{outline:2px solid #3c4e63;outline-offset:3px}
 .oi-pf .pf-k__btn[aria-disabled=true]{background:#3a618f;cursor:progress}
@@ -381,15 +381,15 @@ function pfScope(e){let t=e&&typeof e=="object"?e.kind:"";if(t==="one")return Ob
 function pfCalm(){return!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}o(pfCalm,"pfCalm");
 function PfCard({view:e,live:t,headingRef:a,onConfirm:n,onStart:r}){let i=pfScreen(e.state),l=pfCopy[i],s=e.state==="sending",c=(0,Qa.useRef)(null),[d,f]=(0,Qa.useState)(!1),u=(0,Qa.useId)();
  (0,Qa.useEffect)(()=>{if(!t||i!=="ask"||!c.current)return;if(typeof IntersectionObserver>"u"){f(!0);return}let g=new IntersectionObserver(b=>{b.some(_=>_.isIntersecting)&&(f(!0),g.disconnect())},{threshold:.9});return g.observe(c.current),()=>g.disconnect()},[t,i]);
- let p=i==="ask"||i==="failed"?n:r;
+ let p=i==="ask"||i==="failed"?n:r,m=pfScope(e.scope),h=i==="done"&&m[1]?Object.values(Kn).find(g=>g.name===m[1]).pathUrl:null;
  return(0,Oi.jsxs)("section",{className:"pf-k__card"+(t?"":" pf-k__card--out"),"aria-labelledby":t?u:void 0,"aria-hidden":t?void 0:"true",inert:t?void 0:!0,children:[
   i==="done"?(0,Oi.jsx)("span",{className:"pf-k__icon"+(t?" pf-k__icon--draw":""),"aria-hidden":"true",children:(0,Oi.jsx)("svg",{viewBox:"0 0 44 44",width:"44",height:"44",focusable:"false",children:(0,Oi.jsx)("path",{d:"M15 22.8l4.8 4.7 9.4-11"})})}):null,
   l.eyebrow?(0,Oi.jsx)("p",{className:"pf-k__eyebrow",children:l.eyebrow}):null,
   (0,Oi.jsx)("h2",{id:t?u:void 0,className:"pf-k__heading",ref:a,tabIndex:-1,children:l.heading}),
-  (0,Oi.jsx)("p",{className:"pf-k__body",children:l.body(...pfScope(e.scope))}),
+  (0,Oi.jsx)("p",{className:"pf-k__body",children:l.body(...m)}),
   (0,Oi.jsxs)("span",{className:"pf-k__cta",ref:c,children:[
    t&&d&&i==="ask"&&!s?(0,Oi.jsxs)(Oi.Fragment,{children:[(0,Oi.jsx)("span",{className:"pf-k__ring","aria-hidden":"true"}),(0,Oi.jsx)("span",{className:"pf-k__ring pf-k__ring--late","aria-hidden":"true"})]}):null,
-   (0,Oi.jsxs)("button",{type:"button",className:"pf-k__btn","aria-disabled":s?"true":void 0,onClick:s||!t?void 0:p,children:[
+   (0,Oi.jsxs)(h?"a":"button",{...h?{href:h,target:"_top"}:{type:"button",onClick:s||!t?void 0:p},className:"pf-k__btn","aria-disabled":s?"true":void 0,children:[
     (0,Oi.jsxs)("span",{className:"pf-k__label"+(s?" pf-k__label--held":""),"aria-hidden":s?"true":void 0,children:[l.cta,(0,Oi.jsx)("svg",{className:"pf-k__arrow",viewBox:"0 0 16 12",width:"15",height:"11","aria-hidden":"true",focusable:"false",children:(0,Oi.jsx)("path",{d:"M1 6h13M9.5 1.5L14 6l-4.5 4.5"})})]}),
     s?(0,Oi.jsx)("span",{className:"pf-k__label",children:l.busy}):null]})]}),
   l.micro?(0,Oi.jsx)("p",{className:"pf-k__micro",children:l.micro}):null]})}o(PfCard,"PfCard");
