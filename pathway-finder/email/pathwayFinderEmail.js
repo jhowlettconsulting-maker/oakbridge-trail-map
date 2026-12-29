@@ -278,7 +278,7 @@ export function resultsEmail({ pathway, codes, confirmUrl, isTest }) {
         all: track(ALL_COURSES, 'all-courses'),
         retake: track(FINDER, 'retake')
     };
-    const courseLabel = course && course.page ? 'View the course' : `See ${pathway} courses`;
+    const courseLabel = course && course.page ? 'View the course' : 'Explore this pathway';
     const subject = `Your Oakbridge pathway: ${pathway}`;
     const preheader = confirmUrl
         ? `Your results, plus one quick step to get ${pathway} course updates.`
